@@ -921,7 +921,7 @@ public class GrpcChalkClient : IChalkClient
             var error = JsonConvert.DeserializeObject<HttpErrorResponse>(body, JsonSettings);
             if (error != null)
             {
-                return new ServerException((int)statusCode, error.Code, error.Message);
+                return new ServerException((int)statusCode, error.Code, error.Message ?? error.Detail);
             }
         }
         catch

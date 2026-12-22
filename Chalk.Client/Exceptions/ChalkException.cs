@@ -32,23 +32,22 @@ public class ServerException : ChalkException
         if (error is not ServerException { StatusCode: 503 } server || !string.IsNullOrEmpty(branch))
             return error;
 
-        const string hint = "The query engine is temporarily unavailable. It may be scaling back up after a period of inactivity. Retry your query in a few seconds.";
+        const string hint = "This query engine is scaling up from zero. Please retry in a moment.";
         var bytes = System.Text.Encoding.UTF8.GetBytes(body[..Math.Min(body.Length, 512)]);
         var prefix = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512));
-        if (prefix.Contains(hint, StringComparison.OrdinalIgnoreCase) ||
-            !(prefix.Contains("no healthy upstream", StringComparison.OrdinalIgnoreCase) ||
-              prefix.Contains("upstream connect error", StringComparison.OrdinalIgnoreCase)))
-            return error;
+        if (prefix.Contains("no healthy upstream", StringComparison.OrdinalIgnoreCase) ||
+            prefix.Contains("upstream connect error", StringComparison.OrdinalIgnoreCase))
+            return new ServerException(server.StatusCode, hint);
 
-        var message = $"{hint} {server.ErrorMessage ?? body}";
-        return server.ErrorCode == null
-            ? new ServerException(server.StatusCode, message)
-            : new ServerException(server.StatusCode, server.ErrorCode, message);
+        return server.ErrorCode == null && server.ErrorMessage != null
+            ? new ServerException(server.StatusCode, server.ErrorMessage)
+            : error;
     }
 
     public ServerException(int statusCode, string message) : base(message)
     {
         StatusCode = statusCode;
+        ErrorMessage = message;
     }
 
     public ServerException(int statusCode, string? errorCode, string? errorMessage)
