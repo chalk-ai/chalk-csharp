@@ -162,7 +162,7 @@ public class ChalkClient : IChalkClient
 
         if (!response.IsSuccessStatusCode)
         {
-            throw ParseHttpException(response.StatusCode, responseBody);
+            throw ServerException.ForOnlineQuery(ParseHttpException(response.StatusCode, responseBody), responseBody, queryParams.Branch ?? _branch);
         }
 
         return ParseOnlineQueryResponse(responseBody);
@@ -512,7 +512,7 @@ public class ChalkClient : IChalkClient
         if (!response.IsSuccessStatusCode)
         {
             var errorBody = Encoding.UTF8.GetString(responseBytes);
-            throw ParseHttpException(response.StatusCode, errorBody);
+            throw ServerException.ForOnlineQuery(ParseHttpException(response.StatusCode, errorBody), errorBody, queryParams.Branch ?? _branch);
         }
 
         return ParseBulkQueryResponse(responseBytes);

@@ -24,8 +24,23 @@ public class ClientException : ChalkException
 public class ServerException : ChalkException
 {
     public int StatusCode { get; }
-    public string? ErrorCode { get; }
-    public string? ErrorMessage { get; }
+    public string? ErrorCode { get; private init; }
+    public string? ErrorMessage { get; private init; }
+
+    internal static ChalkException ForOnlineQuery(ChalkException error, string body, string? branch)
+    {
+        if (error is not ServerException { StatusCode: 503 } server || !string.IsNullOrEmpty(branch))
+            return error;
+
+        const string hint = "This query engine is scaling up from zero. Please retry in a moment.";
+        var bytes = System.Text.Encoding.UTF8.GetBytes(body[..Math.Min(body.Length, 512)]);
+        var prefix = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512));
+        if (prefix.Contains("no healthy upstream", StringComparison.OrdinalIgnoreCase) ||
+            prefix.Contains("upstream connect error", StringComparison.OrdinalIgnoreCase))
+            return new ServerException(server.StatusCode, hint) { ErrorCode = server.ErrorCode, ErrorMessage = hint };
+
+        return error;
+    }
 
     public ServerException(int statusCode, string message) : base(message)
     {
