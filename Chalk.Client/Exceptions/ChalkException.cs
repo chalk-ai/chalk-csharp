@@ -25,7 +25,7 @@ public class ServerException : ChalkException
 {
     public int StatusCode { get; }
     public string? ErrorCode { get; }
-    public string? ErrorMessage { get; }
+    public string? ErrorMessage { get; private init; }
 
     internal static ChalkException ForOnlineQuery(ChalkException error, string body, string? branch)
     {
@@ -37,17 +37,14 @@ public class ServerException : ChalkException
         var prefix = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512));
         if (prefix.Contains("no healthy upstream", StringComparison.OrdinalIgnoreCase) ||
             prefix.Contains("upstream connect error", StringComparison.OrdinalIgnoreCase))
-            return new ServerException(server.StatusCode, hint);
+            return new ServerException(server.StatusCode, hint) { ErrorMessage = hint };
 
-        return server.ErrorCode == null && server.ErrorMessage != null
-            ? new ServerException(server.StatusCode, server.ErrorMessage)
-            : error;
+        return error;
     }
 
     public ServerException(int statusCode, string message) : base(message)
     {
         StatusCode = statusCode;
-        ErrorMessage = message;
     }
 
     public ServerException(int statusCode, string? errorCode, string? errorMessage)

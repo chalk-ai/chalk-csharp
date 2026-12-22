@@ -180,7 +180,6 @@ public class OnlineQueryTests
     [TestCase(503, "NO HEALTHY UPSTREAM", true)]
     [TestCase(503, "proxy: upstream connect error", true)]
     [TestCase(503, "unavailable", false)]
-    [TestCase(503, """{"message":"Previous wording","detail":"Previous wording"}""", false)]
     [TestCase(502, "no healthy upstream", false)]
     public void OnlineQuery_ExplainsOnlyMatchingGatewayErrors(int status, string body, bool hint)
     {
@@ -192,9 +191,9 @@ public class OnlineQueryTests
 
         var ex = Assert.ThrowsAsync<ServerException>(() => client.OnlineQueryAsync(query));
         Assert.That(ex!.StatusCode, Is.EqualTo(status));
-        if (hint || body.StartsWith("{"))
+        if (hint)
         {
-            var expected = hint ? "This query engine is scaling up from zero. Please retry in a moment." : "Previous wording";
+            const string expected = "This query engine is scaling up from zero. Please retry in a moment.";
             Assert.That(ex.Message, Is.EqualTo(expected));
             Assert.That(ex.ErrorMessage, Is.EqualTo(expected));
         }
