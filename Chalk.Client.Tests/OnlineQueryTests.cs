@@ -179,9 +179,10 @@ public class OnlineQueryTests
 
     [TestCase(503, "NO HEALTHY UPSTREAM", true)]
     [TestCase(503, "proxy: upstream connect error", true)]
+    [TestCase(503, """{"code":"unavailable","message":"no healthy upstream"}""", true, "unavailable")]
     [TestCase(503, "unavailable", false)]
     [TestCase(502, "no healthy upstream", false)]
-    public void OnlineQuery_ExplainsOnlyMatchingGatewayErrors(int status, string body, bool hint)
+    public void OnlineQuery_ExplainsOnlyMatchingGatewayErrors(int status, string body, bool hint, string? errorCode = null)
     {
         var handler = new MockHttpHandler();
         handler.Enqueue(HttpMethod.Post, "/v1/oauth/token", HttpStatusCode.OK, TokenResponse());
@@ -191,6 +192,7 @@ public class OnlineQueryTests
 
         var ex = Assert.ThrowsAsync<ServerException>(() => client.OnlineQueryAsync(query));
         Assert.That(ex!.StatusCode, Is.EqualTo(status));
+        Assert.That(ex.ErrorCode, Is.EqualTo(errorCode));
         if (hint)
         {
             const string expected = "This query engine is scaling up from zero. Please retry in a moment.";
