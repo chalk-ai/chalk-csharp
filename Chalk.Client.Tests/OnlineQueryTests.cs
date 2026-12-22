@@ -192,7 +192,7 @@ public class OnlineQueryTests
         var ex = Assert.ThrowsAsync<ServerException>(() => client.OnlineQueryAsync(query));
         Assert.That(ex!.StatusCode, Is.EqualTo(status));
         Assert.That(ex.Message, Does.Contain(body));
-        Assert.That(ex.Message.Contains("may be starting up"), Is.EqualTo(hint));
+        Assert.That(ex.Message.Contains("may be scaling back up"), Is.EqualTo(hint));
     }
 
     /// <summary>

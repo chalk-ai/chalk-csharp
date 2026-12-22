@@ -32,7 +32,7 @@ public class ServerException : ChalkException
         if (error is not ServerException { StatusCode: 503 } server || !string.IsNullOrEmpty(branch))
             return error;
 
-        const string hint = "The Chalk engine may be starting up after inactivity. Retry your query with exponential backoff for up to 2 minutes.";
+        const string hint = "The query engine is temporarily unavailable. It may be scaling back up after a period of inactivity. Retry your query in a few seconds.";
         var bytes = System.Text.Encoding.UTF8.GetBytes(body[..Math.Min(body.Length, 512)]);
         var prefix = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512));
         if (prefix.Contains(hint, StringComparison.OrdinalIgnoreCase) ||
